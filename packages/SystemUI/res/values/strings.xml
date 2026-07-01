@@ -1156,6 +1156,8 @@
     <!-- QuickSettings: Do not disturb [CHAR LIMIT=NONE] -->
     <string name="quick_settings_dnd_label">Do Not Disturb</string>
     <string name="quick_settings_ringer_mode_label">Ringer mode</string>
+    <!-- QuickSettings: Blur -->
+    <string name="quick_settings_blur_label">Blur</string>
     <!-- QuickSettings: Do not disturb - Priority only [CHAR LIMIT=NONE] -->
     <!-- QuickSettings: Do not disturb - Alarms only [CHAR LIMIT=NONE] -->
     <!-- QuickSettings: Do not disturb - Total silence [CHAR LIMIT=NONE] -->
