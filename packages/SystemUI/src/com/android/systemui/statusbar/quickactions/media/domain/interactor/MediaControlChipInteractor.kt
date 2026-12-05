@@ -57,7 +57,7 @@ constructor(
     private val mediaRepository: MediaRepositoryImpl,
     private val appIconProvider: AppIconProvider,
 ) {
-    private val isEnabled = MutableStateFlow(false)
+    private val isEnabled = MutableStateFlow(true)
 
     private val mediaControlChipModelForScene: Flow<MediaControlChipModel?> = snapshotFlow {
         mediaRepository.currentMedia.firstOrNull { it.isActive }?.toMediaControlChipModel()
@@ -86,12 +86,12 @@ constructor(
     /** The currently active [MediaControlChipModel] */
     val mediaControlChipModel: StateFlow<MediaControlChipModel?> =
         combine(_mediaControlChipModel, isEnabled) { mediaControlChipModel, isEnabled ->
-                if (isEnabled) {
-                    mediaControlChipModel
-                } else {
-                    null
-                }
+            if (isEnabled) {
+                mediaControlChipModel
+            } else {
+                null
             }
+        }
             .stateIn(backgroundScope, SharingStarted.WhileSubscribed(), null)
 
     /**

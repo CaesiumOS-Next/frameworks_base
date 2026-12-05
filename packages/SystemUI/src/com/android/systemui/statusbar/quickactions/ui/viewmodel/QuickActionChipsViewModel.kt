@@ -82,12 +82,12 @@ constructor(
         get() = quickActionsInteractor.activePanel?.chipId.takeIf { isShadeWindowOnThisDisplay }
 
     private val isShadeWindowOnThisDisplay by
-        homeStatusBarVisibilityInteractor.isShadeWindowOnThisDisplay.hydratedStateOf(
-            traceName = "isShadeWindowOnThisDisplay"
-        )
+    homeStatusBarVisibilityInteractor.isShadeWindowOnThisDisplay.hydratedStateOf(
+        traceName = "isShadeWindowOnThisDisplay"
+    )
 
     private val isKeyguardShowing by
-        keyguardInteractor.isKeyguardShowing.hydratedStateOf(traceName = "isKeyguardShowing")
+    keyguardInteractor.isKeyguardShowing.hydratedStateOf(traceName = "isKeyguardShowing")
 
     private val incomingQuickActionChipBundle: QuickActionChipBundle by derivedStateOf {
         QuickActionChipBundle(
@@ -106,12 +106,7 @@ constructor(
             val bundle = incomingQuickActionChipBundle
             val mediaChip = bundle.media.takeIf { !isKeyguardShowing }
 
-            listOfNotNull(
-                    mediaChip,
-                    bundle.privacy,
-                    bundle.shareScreen,
-                    bundle.largeScreenRecording,
-                )
+            listOfNotNull(mediaChip)
                 .filterIsInstance<QuickActionChipModel.PopupChip>()
                 .map { chip ->
                     chip.copy(
@@ -130,9 +125,6 @@ constructor(
                             )
                         },
                     )
-                } +
-                listOfNotNull(bundle.assistant, bundle.ime, bundle.contextualCursor).filter {
-                    it !is QuickActionChipModel.Hidden
                 }
         } else {
             emptyList()
@@ -152,11 +144,11 @@ constructor(
 
             launch {
                 snapshotFlow {
-                        val activeId = currentActiveQuickActionId ?: return@snapshotFlow false
-                        val bundle = incomingQuickActionChipBundle
+                    val activeId = currentActiveQuickActionId ?: return@snapshotFlow false
+                    val bundle = incomingQuickActionChipBundle
 
-                        bundle.asList.find { it.chipId == activeId } is QuickActionChipModel.Hidden
-                    }
+                    bundle.asList.find { it.chipId == activeId } is QuickActionChipModel.Hidden
+                }
                     .filter { isHidden -> isHidden }
                     .collect { quickActionsInteractor.close() }
             }
