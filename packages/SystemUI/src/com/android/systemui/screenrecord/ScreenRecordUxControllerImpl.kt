@@ -23,20 +23,18 @@ import com.android.systemui.statusbar.policy.CallbackController
 class ScreenRecordUxControllerImpl :
     ScreenRecordUxController, CallbackController<ScreenRecordUxController.StateChangeCallback> {
     override val isScreenCaptureDisabled: Boolean
-        get() = TODO("Not yet implemented")
+        get() = false
 
     override val isStarting: Boolean
-        get() = TODO("Not yet implemented")
+        get() = false
 
     override val isRecording: Boolean
-        get() = TODO("Not yet implemented")
+        get() = false
 
     override val stopReason: Int
-        get() = TODO("Not yet implemented")
+        get() = 0
 
-    override fun onScreenRecordQsTileClick() {
-        TODO("Not yet implemented")
-    }
+    override fun onScreenRecordQsTileClick() {}
 
     override fun createScreenRecordDialog(onStartRecordingClicked: Runnable?): Dialog {
         TODO("Not yet implemented")
@@ -48,27 +46,15 @@ class ScreenRecordUxControllerImpl :
         TODO("Not yet implemented")
     }
 
-    override fun startCountdown(ms: Long, interval: Long, start: Runnable, stop: Runnable) {
-        TODO("Not yet implemented")
-    }
+    override fun startCountdown(ms: Long, interval: Long, start: Runnable, stop: Runnable) {}
 
-    override fun cancelCountdown() {
-        TODO("Not yet implemented")
-    }
+    override fun cancelCountdown() {}
 
-    override fun stopRecording(stopReason: Int) {
-        TODO("Not yet implemented")
-    }
+    override fun stopRecording(stopReason: Int) {}
 
-    override fun updateState(isRecording: Boolean) {
-        TODO("Not yet implemented")
-    }
+    override fun updateState(isRecording: Boolean) {}
 
-    override fun addCallback(listener: ScreenRecordUxController.StateChangeCallback) {
-        TODO("Not yet implemented")
-    }
+    override fun addCallback(listener: ScreenRecordUxController.StateChangeCallback) {}
 
-    override fun removeCallback(listener: ScreenRecordUxController.StateChangeCallback) {
-        TODO("Not yet implemented")
-    }
+    override fun removeCallback(listener: ScreenRecordUxController.StateChangeCallback) {}
 }

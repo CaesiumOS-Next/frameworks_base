@@ -154,6 +154,8 @@ import com.android.systemui.statusbar.pipeline.shared.ui.viewmodel.HomeStatusBar
 import com.android.systemui.statusbar.pipeline.shared.ui.viewmodel.HomeStatusBarViewModel.HomeStatusBarViewModelFactory
 import com.android.systemui.statusbar.pipeline.shared.ui.viewmodel.LargeScreenStatusBarViewModel
 import com.android.systemui.statusbar.policy.Clock
+import com.android.systemui.statusbar.quickactions.StatusBarQuickActionChips
+import com.android.systemui.statusbar.quickactions.ui.compose.QuickActionChipsContainer
 import com.android.systemui.statusbar.systemstatusicons.SystemStatusIconsInCompose
 import com.android.systemui.statusbar.systemstatusicons.domain.interactor.SystemStatusIconBlocklistInteractor
 import com.android.systemui.statusbar.systemstatusicons.ui.compose.SystemStatusIcons
@@ -194,9 +196,7 @@ constructor(
 ) {
     fun create(root: ViewGroup, andThen: (ViewGroup) -> Unit): ComposeView {
         val composeView = ComposeView(root.context)
-
         var windowInsets by mutableStateOf<WindowInsets?>(null)
-
         if (StatusBarHeadline.isEnabled || StatusBarAgentIcon.isEnabled) {
             composeView.setOnApplyWindowInsetsListener { _, insets ->
                 windowInsets = insets
@@ -206,7 +206,6 @@ constructor(
                 insets
             }
         }
-
         composeView.apply {
             setContent {
                 PlatformTheme {
@@ -238,7 +237,6 @@ constructor(
                                 modifier = Modifier.sysUiResTagContainer(),
                             )
                         }
-
                     if (StatusBarHeadline.isEnabled || StatusBarAgentIcon.isEnabled) {
                         CompositionLocalProvider(
                             LocalDisplayCutout provides rememberDisplayCutout { windowInsets }
@@ -251,7 +249,6 @@ constructor(
                 }
             }
         }
-
         return composeView
     }
 }
@@ -261,10 +258,9 @@ constructor(
  * up the PhoneStatusBarView here (allowing the component to be initialized from the [init] block).
  * This is the place, for now, where we can manually set up lingering dependencies that came from
  * the fragment until we can move them to recommended-arch style repos.
- *
  * @param onViewCreated called immediately after the view is inflated, and takes as a parameter the
- *   newly-inflated PhoneStatusBarView. This lambda is useful for tying together old initialization
- *   logic until it can be replaced.
+ * newly-inflated PhoneStatusBarView. This lambda is useful for tying together old initialization
+ * logic until it can be replaced.
  */
 @Composable
 fun StatusBarRoot(
@@ -305,7 +301,6 @@ fun StatusBarRoot(
         rememberViewModel("AppHandleBounds") {
             statusBarViewModel.appHandlesViewModelFactory.create(displayId)
         }
-
     // TODO: b/532166531 - Re-enable agent icon UI on all displays, not just default display.
     val shouldShowAgentIconUi =
         StatusBarAgentIcon.isEnabled &&
@@ -319,9 +314,7 @@ fun StatusBarRoot(
         }
     var touchableExclusionRegionDisposableHandle: DisposableHandle? = null
     var statusBarPositionInRoot by remember { mutableStateOf(Offset.Zero) }
-
     val touchSlop = LocalViewConfiguration.current.touchSlop
-
     // Let the DesktopStatusBar compose all the UI if [useDesktopStatusBar] is true.
     if (StatusBarForDesktop.isEnabled && statusBarViewModel.useDesktopStatusBar) {
         DesktopStatusBar(
@@ -344,7 +337,6 @@ fun StatusBarRoot(
         )
         return
     }
-
     Box(
         modifier =
             modifier
@@ -372,13 +364,11 @@ fun StatusBarRoot(
             val lifecycle = LocalLifecycleOwner.current.lifecycle
             parent.initOnBackPressedDispatcherOwner(lifecycle, force = true)
         }
-
         AndroidView(
             factory = { context ->
                 val inflater = LayoutInflater.from(context)
                 val phoneStatusBarView =
                     inflater.inflate(R.layout.status_bar, parent, false) as PhoneStatusBarView
-
                 addStartSideComposable(
                     phoneStatusBarView = phoneStatusBarView,
                     clockViewModelFactory = clockViewModelFactory,
@@ -391,18 +381,15 @@ fun StatusBarRoot(
                     headlineViewModel = headlineViewModel,
                     agentIconViewModel = agentIconViewModel,
                 )
-
                 touchableExclusionRegionDisposableHandle =
                     HomeStatusBarTouchExclusionRegionBinder.bind(
                         phoneStatusBarView,
                         appHandlesViewModel,
                     )
-
                 // Make sure the legacy AndroidView primary chip is hidden.
                 phoneStatusBarView
                     .requireViewById<View>(R.id.ongoing_activity_chip_primary)
                     .visibility = View.GONE
-
                 // For notifications, first inflate the [NotificationIconContainer]
                 val notificationIconArea =
                     phoneStatusBarView.requireViewById<ViewGroup>(R.id.notification_icon_area)
@@ -419,10 +406,9 @@ fun StatusBarRoot(
                         notificationIconContainer,
                         context.displayId,
                     )
-
                     if (StatusBarHeadline.isEnabled && headlineViewModel != null) {
                         val startSideExceptHeadsUp =
-                            phoneStatusBarView.requireViewById<LinearLayout>(
+                            phoneStatusBarView.requireViewById<ViewGroup>(
                                 R.id.status_bar_start_side_except_heads_up
                             )
                         val notificationIconAreaIndex =
@@ -461,7 +447,6 @@ fun StatusBarRoot(
                         )
                     }
                 }
-
                 // If the flag is enabled, create and add a compose section to the end
                 // of the system_icons container
                 if (SystemStatusIconsInCompose.isEnabled) {
@@ -477,14 +462,12 @@ fun StatusBarRoot(
                             StatusBarLocation.HOME,
                             darkIconDispatcher,
                         )
-
                     HomeStatusBarIconBlockListBinder.bind(
                         statusIconContainer,
                         darkIconManager,
                         statusBarViewModel.iconBlockList,
                         iconController,
                     )
-
                     if (NewStatusBarIcons.isEnabled) {
                         addBatteryComposable(phoneStatusBarView, statusBarViewModel)
                         // Also adjust the paddings :)
@@ -493,13 +476,11 @@ fun StatusBarRoot(
                         )
                     }
                 }
-
                 bindRegionSamplingViewModel(
                     context.displayId,
                     phoneStatusBarView,
                     statusBarRegionSamplingViewModelFactory,
                 )
-
                 // This binder handles everything else
                 statusBarViewBinder.bind(
                     context.displayId,
@@ -527,7 +508,6 @@ fun StatusBarRoot(
                                         )
                                         .contains(offset)
                             }
-
                             if (Flags.scrollToTopFeature()) {
                                 detectTapGesturesStrict(
                                     onTap = { statusBarViewModel.onStatusBarTap(it.x) },
@@ -549,7 +529,6 @@ fun StatusBarRoot(
                     .drawWithHeadlineScrim(headlineViewModel),
             onRelease = { touchableExclusionRegionDisposableHandle?.dispose() },
         )
-
         // TODO: b/514310130 - Integrate agenticon as part of a nested STL with headline.
         if (shouldShowAgentIconUi && statusBarViewModel.isAgentIconVisible) {
             AgentIconContent(
@@ -559,7 +538,6 @@ fun StatusBarRoot(
                 displayId = displayId,
             )
         }
-
         if (StatusBarHeadline.isEnabled && headlineViewModel != null) {
             CarouselHeadlineContent(headlineComposer, headlineViewModel)
         }
@@ -580,11 +558,10 @@ private fun addStartSideComposable(
     agentIconViewModel: AgentIconViewModel?,
 ) {
     val startSideExceptHeadsUp =
-        phoneStatusBarView.requireViewById<LinearLayout>(R.id.status_bar_start_side_except_heads_up)
+        phoneStatusBarView.requireViewById<ViewGroup>(R.id.status_bar_start_side_except_heads_up)
     val startSideContainerView =
         phoneStatusBarView.requireViewById<View>(R.id.status_bar_start_side_container)
     val clockView = phoneStatusBarView.requireViewById<Clock>(R.id.clock)
-
     val composeView =
         ComposeView(context).apply {
             layoutParams =
@@ -597,7 +574,6 @@ private fun addStartSideComposable(
                             gravity = android.view.Gravity.CENTER_VERTICAL
                         }
                     }
-
             setContent {
                 val statusBarBoundsViewModel =
                     rememberViewModel("HomeStatusBar.Bounds") {
@@ -606,19 +582,16 @@ private fun addStartSideComposable(
                             clockView = clockView,
                         )
                     }
-
                 agentIconViewModel?.let {
                     SetStartSideContainerBounds(
                         agentIconViewModel = it,
                         bounds = statusBarBoundsViewModel.startSideContainerBounds,
                     )
                 }
-
                 val chips =
                     @Composable {
                         val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
                         val density = context.resources.displayMetrics.density
-
                         val chipsMaxWidth: Dp =
                             remember(
                                 appHandlesViewModel.appHandleBounds,
@@ -636,28 +609,35 @@ private fun addStartSideComposable(
                                     density = density,
                                 )
                             }
-
-                        val chipsVisibilityModel = statusBarViewModel.ongoingActivityChips
-                        if (chipsVisibilityModel.areChipsAllowed) {
-                            AnimatedVisibility(
-                                visible = !chipsVisibilityModel.isSuppressed,
-                                enter = fadeIn(),
-                                exit = fadeOut(),
-                            ) {
-                                OngoingActivityChips(
-                                    chips = chipsVisibilityModel.chips,
-                                    iconViewStore = iconViewStore,
-                                    onChipBoundsChanged = statusBarViewModel::onChipBoundsChanged,
-                                    modifier =
-                                        Modifier.sysUiResTagContainer().widthIn(max = chipsMaxWidth),
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            val chipsVisibilityModel = statusBarViewModel.ongoingActivityChips
+                            if (chipsVisibilityModel.areChipsAllowed) {
+                                AnimatedVisibility(
+                                    visible = !chipsVisibilityModel.isSuppressed,
+                                    enter = fadeIn(),
+                                    exit = fadeOut(),
+                                ) {
+                                    OngoingActivityChips(
+                                        chips = chipsVisibilityModel.chips,
+                                        iconViewStore = iconViewStore,
+                                        onChipBoundsChanged =
+                                            statusBarViewModel::onChipBoundsChanged,
+                                        modifier =
+                                            Modifier.sysUiResTagContainer()
+                                                .widthIn(max = chipsMaxWidth),
+                                    )
+                                }
+                            }
+                            if (StatusBarQuickActionChips.isEnabled) {
+                                QuickActionChipsContainer(
+                                    chips = statusBarViewModel.quickActionChips,
+                                    isDarkProvider = statusBarViewModel.areaDark::isDarkTheme,
                                 )
                             }
                         }
                     }
-
                 val showClock = ClockModernization.isEnabled
                 val showNotificationIcons = NotificationIconsInCompose.isEnabled
-
                 if (!showClock && StatusBarAgentIcon.isEnabled) {
                     with(LocalDensity.current) {
                         clockView.setOverrideStartPaddingPx(
@@ -665,7 +645,6 @@ private fun addStartSideComposable(
                         )
                     }
                 }
-
                 if (showClock || showNotificationIcons) {
                     Row(
                         modifier = Modifier.fillMaxHeight(),
@@ -676,16 +655,13 @@ private fun addStartSideComposable(
                                 rememberViewModel("HomeStatusBar.Clock") {
                                     clockViewModelFactory.create(AmPmStyle.Gone)
                                 }
-
                             // TODO: b/509988259 - Investigate functional desktop mode test failures
                             // when isClockVisible is a hydrated state instead of a Flow.
                             val isClockVisible by
                                 statusBarViewModel.isClockVisible.collectAsStateWithLifecycle(
                                     initialValue = VisibilityModel(View.VISIBLE, false)
                                 )
-
                             clockView.visibility = View.GONE
-
                             ModelDrivenVisibility(isClockVisible) {
                                 WithAdaptiveTint(
                                     isDarkProvider = { bounds ->
@@ -719,7 +695,6 @@ private fun addStartSideComposable(
                             }
                         }
                         chips()
-
                         if (showNotificationIcons) {
                             WithAdaptiveTint(
                                 isDarkProvider = { bounds ->
@@ -746,7 +721,6 @@ private fun addStartSideComposable(
                 }
             }
         }
-
     // Add the composable container for ongoingActivityChips before the
     // notification_icon_area to maintain the same ordering for ongoing activity
     // chips in the status bar layout.
@@ -799,7 +773,6 @@ private fun BoxScope.AgentIconContent(
             modifier = Modifier.align(Alignment.TopCenter).heightIn(max = maxHeight),
         )
     }
-
     // Clear the agent icon sizes when this composable is disposed
     DisposableEffect(agentIconViewModel) {
         onDispose {
@@ -847,7 +820,6 @@ fun chipsMaxWidth(
             .filterNot { it.isEmpty }
             // Only care about app handles in the same possible region as the chips
             .filter { Rect.intersects(it, startSideContainerBounds) }
-
     val widthInPx =
         if (isRtl) {
                 val chipsLeftBasedOnAppHandles =
@@ -863,7 +835,6 @@ fun chipsMaxWidth(
                 /* width= */ chipsRight - clockBounds.right
             }
             .coerceAtLeast(0)
-
     return (widthInPx / density).dp
 }
 
@@ -910,7 +881,6 @@ private fun addEndSideComposable(
                     rememberViewModel(traceName = "UnifiedBattery") {
                         statusBarViewModel.unifiedBatteryViewModel.create()
                     }
-
                 SystemStatusIconsContainer(
                     viewModelFactory = statusBarViewModel.systemStatusIconsViewModelFactory,
                     isDark = statusBarViewModel.areaDark,
@@ -924,7 +894,6 @@ private fun addEndSideComposable(
                 )
             }
         }
-
     phoneStatusBarView.findViewById<ViewGroup>(R.id.status_bar_end_side_content).apply {
         addView(systemStatusIconsComposeView)
     }
@@ -941,7 +910,6 @@ fun SystemStatusIconsContainer(
 ) {
     var bounds by remember { mutableStateOf(Rect()) }
     val tint = if (isDark.isDarkTheme(bounds)) Color.White else Color.Black
-
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -957,7 +925,6 @@ fun SystemStatusIconsContainer(
                 },
             systemStatusIconBlocklistInteractor = systemStatusIconBlockListInteractor,
         )
-
         val height = dimensionResource(R.dimen.status_bar_composable_battery_icon_height)
         UnifiedBattery(
             viewModel = batteryViewModel,
@@ -1001,13 +968,11 @@ private fun bindRegionSamplingViewModel(
 @Composable
 private fun rememberViewWidthAsState(view: View): MutableIntState {
     val viewWidth = remember(view) { mutableIntStateOf(view.boundsOnScreen.width()) }
-
     DisposableEffect(view) {
         val layoutListener = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
             viewWidth.intValue = view.boundsOnScreen.width()
         }
         view.addOnLayoutChangeListener(layoutListener)
-
         onDispose { view.removeOnLayoutChangeListener(layoutListener) }
     }
     return viewWidth
@@ -1020,11 +985,11 @@ private fun rememberViewWidthAsState(view: View): MutableIntState {
  * It works by:
  * 1. Observing pointer events in the 'Initial' pass, before they reach child composables.
  * 2. Caching events (ACTION_DOWN, ACTION_MOVE) until the vertical drag distance exceeds the system
- *    touch slop.
+ * touch slop.
  * 3. Once the slop is exceeded, it begins "intercepting". It dispatches the entire cached gesture
- *    (starting from ACTION_DOWN) to the provided [view].
+ * (starting from ACTION_DOWN) to the provided [view].
  * 4. For the remainder of the gesture, it continues dispatching events directly to the [view] and
- *    consumes them, preventing any child composables from receiving them.
+ * consumes them, preventing any child composables from receiving them.
  */
 @VisibleForTesting
 fun Modifier.forwardVerticalDragAndSwipeToShadeRootView(
@@ -1035,7 +1000,6 @@ fun Modifier.forwardVerticalDragAndSwipeToShadeRootView(
     pointerInput(view) {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Final)
-
             val cachedEvents = mutableListOf<MotionEvent>()
             var isIntercepting = false
 
