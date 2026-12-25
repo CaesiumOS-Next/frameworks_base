@@ -17,6 +17,8 @@
 package com.android.systemui.shade.ui
 
 import android.content.Context
+import android.content.res.Configuration
+import android.graphics.Color
 import com.android.internal.graphics.ColorUtils
 import com.android.systemui.common.shared.colors.BlurPanelColors.panelColor
 import com.android.systemui.res.R
@@ -57,10 +59,16 @@ object ShadeColors {
 
     @JvmStatic
     fun shadePanelScrimBehind(context: Context): Int {
-        return context.resources.getColor(
-            com.android.internal.R.color.shade_panel_scrim,
-            context.theme,
-        )
+        val isNight =
+            (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+                Configuration.UI_MODE_NIGHT_YES
+        return if (isNight) {
+            // Dark mode: deep smoked glass tint (~32% black)
+            Color.argb(0x52, 0x00, 0x00, 0x00)
+        } else {
+            // Light mode: subtle bright frosted tint (~22% white)
+            Color.argb(0x38, 0xFF, 0xFF, 0xFF)
+        }
     }
 
     @JvmStatic

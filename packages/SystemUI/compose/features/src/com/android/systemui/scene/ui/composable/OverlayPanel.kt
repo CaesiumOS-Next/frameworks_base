@@ -156,7 +156,7 @@ fun ContentScope.VerticalExpandContainer(
         modifier =
             Modifier.overscroll(verticalOverscrollEffect)
                 .element(panelElement)
-                .thenIf(addShadow) {
+                .thenIf(addShadow && !enableTransparency) {
                     if (enableSurfaceShadow()) {
                         Modifier.surfaceShadow(shape = RoundedCornerShape(panelSpec.radius))
                     } else {
@@ -288,13 +288,17 @@ object OverlayPanel {
         @Composable
         @ReadOnlyComposable
         fun panelBackground(transparencyEnabled: Boolean): Color {
-            return Color(
-                shadePanel(
-                    context = LocalContext.current,
-                    blurSupported = transparencyEnabled,
-                    withScrim = false,
+            return if (transparencyEnabled) {
+                Color.Transparent
+            } else {
+                Color(
+                    shadePanel(
+                        context = LocalContext.current,
+                        blurSupported = false,
+                        withScrim = false,
+                    )
                 )
-            )
+            }
         }
     }
 
