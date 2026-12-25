@@ -17,8 +17,10 @@
 package com.android.systemui.statusbar.quickactions.media.ui.compose
 
 import android.widget.FrameLayout
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -49,13 +51,25 @@ fun MediaControlPopup(viewModel: MediaControlPopupViewModel, modifier: Modifier 
                     isCarouselScrollingEnabled = false,
                 ),
             onDismissed = {},
-            modifier = modifier.width(400.dp).height(200.dp).clip(shape = cornerShape),
+            modifier =
+                modifier
+                    .padding(horizontal = 12.dp)
+                    .fillMaxWidth()
+                    .widthIn(max = 400.dp)
+                    .height(200.dp)
+                    .clip(shape = cornerShape),
             location = Media.Location.STATUS_BAR_POPUP,
             cornerShape = cornerShape,
         )
     } else {
         AndroidView(
-            modifier = modifier.width(400.dp).height(200.dp).clip(shape = cornerShape),
+            modifier =
+                modifier
+                    .padding(horizontal = 12.dp)
+                    .fillMaxWidth()
+                    .widthIn(max = 400.dp)
+                    .height(200.dp)
+                    .clip(shape = cornerShape),
             factory = { _ ->
                 viewModel.mediaHost.hostView.apply {
                     layoutParams =

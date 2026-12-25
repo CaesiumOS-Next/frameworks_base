@@ -37,6 +37,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Dp
@@ -117,6 +118,7 @@ fun ContentScope.QuickActionPanel(
 ) {
     val density = LocalDensity.current
     val edgePaddingPx = with(density) { QuickAction.Dimensions.EdgePadding.roundToPx() }
+    val isLargeScreen = LocalConfiguration.current.smallestScreenWidthDp >= 600
 
     val focusRequester = remember { FocusRequester() }
 
@@ -133,15 +135,22 @@ fun ContentScope.QuickActionPanel(
                 var y = 0
 
                 if (anchorBounds != null) {
-                    val chipCenterX =
-                        anchorBounds.left + ((anchorBounds.right - anchorBounds.left) / 2f)
-
-                    val desiredX = chipCenterX - (popupWidth / 2f)
                     val maxRight = constraints.maxWidth - edgePaddingPx
                     x =
-                        desiredX
-                            .roundToInt()
-                            .coerceIn(edgePaddingPx, maxOf(edgePaddingPx, maxRight - popupWidth))
+                        if (!isLargeScreen) {
+                            // On portrait/compact phone screens, horizontally center the popup
+                            // with symmetric left and right edge padding.
+                            ((constraints.maxWidth - popupWidth) / 2f)
+                                .roundToInt()
+                                .coerceAtLeast(edgePaddingPx)
+                        } else {
+                            val chipCenterX =
+                                anchorBounds.left + ((anchorBounds.right - anchorBounds.left) / 2f)
+                            val desiredX = chipCenterX - (popupWidth / 2f)
+                            desiredX
+                                .roundToInt()
+                                .coerceIn(edgePaddingPx, maxOf(edgePaddingPx, maxRight - popupWidth))
+                        }
 
                     val desiredY = anchorBounds.bottom
                     val maxBottom = constraints.maxHeight - edgePaddingPx
