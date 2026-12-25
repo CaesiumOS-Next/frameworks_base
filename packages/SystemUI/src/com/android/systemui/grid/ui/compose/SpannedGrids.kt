@@ -317,13 +317,12 @@ fun makeConstraint(isVertical: Boolean, mainAxisSize: Int, crossAxisSize: Int): 
 private fun calculateWidth(sizes: IntArray, positions: IntArray, startSlot: Int, span: Int): Int {
     val crossAxisSize =
         if (span == 1) {
-                sizes[startSlot]
-            } else {
-                val endSlot = startSlot + span - 1
-                positions[endSlot] + sizes[endSlot] - positions[startSlot]
-            }
-            .coerceAtLeast(0)
-    return crossAxisSize
+            sizes[startSlot]
+        } else {
+            val endSlot = startSlot + span - 1
+            positions[endSlot] + sizes[endSlot] - positions[startSlot]
+        }
+    return crossAxisSize.coerceAtLeast(0)
 }
 
 private fun calculateCellsCrossAxisSize(
