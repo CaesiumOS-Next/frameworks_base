@@ -12534,9 +12534,8 @@ public final class Settings {
 
         /**
          * Whether to show advanced restart options in the power menu.
-         *
-         * @hide
          */
+        @Hide
         @Readable
         public static final String ADVANCED_REBOOT = "advanced_reboot";
 
