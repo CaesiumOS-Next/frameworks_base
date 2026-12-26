@@ -16,6 +16,7 @@
 
 package com.android.systemui.statusbar.quickactions.ui.compose
 
+import android.content.res.Configuration
 import android.graphics.RectF
 import androidx.activity.OnBackPressedDispatcher
 import androidx.activity.OnBackPressedDispatcherOwner
@@ -118,7 +119,10 @@ fun ContentScope.QuickActionPanel(
 ) {
     val density = LocalDensity.current
     val edgePaddingPx = with(density) { QuickAction.Dimensions.EdgePadding.roundToPx() }
-    val isLargeScreen = LocalConfiguration.current.smallestScreenWidthDp >= 600
+    val config = LocalConfiguration.current
+    val isPortraitMobile =
+        config.orientation == Configuration.ORIENTATION_PORTRAIT &&
+            config.smallestScreenWidthDp < 600
 
     val focusRequester = remember { FocusRequester() }
 
@@ -137,12 +141,10 @@ fun ContentScope.QuickActionPanel(
                 if (anchorBounds != null) {
                     val maxRight = constraints.maxWidth - edgePaddingPx
                     x =
-                        if (!isLargeScreen) {
-                            // On portrait/compact phone screens, horizontally center the popup
-                            // with symmetric left and right edge padding.
-                            ((constraints.maxWidth - popupWidth) / 2f)
-                                .roundToInt()
-                                .coerceAtLeast(edgePaddingPx)
+                        if (isPortraitMobile) {
+                            // On portrait phones, horizontally center the popup (margins are
+                            // handled by the popup content via 16.dp horizontal padding).
+                            ((constraints.maxWidth - popupWidth) / 2f).roundToInt().coerceAtLeast(0)
                         } else {
                             val chipCenterX =
                                 anchorBounds.left + ((anchorBounds.right - anchorBounds.left) / 2f)

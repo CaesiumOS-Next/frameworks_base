@@ -16,15 +16,17 @@
 
 package com.android.systemui.statusbar.quickactions.media.ui.compose
 
+import android.content.res.Configuration
 import android.widget.FrameLayout
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -40,6 +42,16 @@ import com.android.systemui.statusbar.quickactions.media.ui.viewmodel.MediaContr
 @Composable
 fun MediaControlPopup(viewModel: MediaControlPopupViewModel, modifier: Modifier = Modifier) {
     val cornerShape = RoundedCornerShape(dimensionResource(R.dimen.notification_corner_radius))
+    val config = LocalConfiguration.current
+    val isPortraitMobile =
+        config.orientation == Configuration.ORIENTATION_PORTRAIT &&
+            config.smallestScreenWidthDp < 600
+    val sizeModifier =
+        if (isPortraitMobile) {
+            Modifier.padding(horizontal = 16.dp).fillMaxWidth()
+        } else {
+            Modifier.width(400.dp)
+        }
     if (MediaControlsInComposeFlag.isEnabled) {
         Media(
             viewModelFactory = viewModel.mediaViewModelFactory,
@@ -51,25 +63,13 @@ fun MediaControlPopup(viewModel: MediaControlPopupViewModel, modifier: Modifier 
                     isCarouselScrollingEnabled = false,
                 ),
             onDismissed = {},
-            modifier =
-                modifier
-                    .padding(horizontal = 12.dp)
-                    .fillMaxWidth()
-                    .widthIn(max = 400.dp)
-                    .height(200.dp)
-                    .clip(shape = cornerShape),
+            modifier = modifier.then(sizeModifier).height(200.dp).clip(shape = cornerShape),
             location = Media.Location.STATUS_BAR_POPUP,
             cornerShape = cornerShape,
         )
     } else {
         AndroidView(
-            modifier =
-                modifier
-                    .padding(horizontal = 12.dp)
-                    .fillMaxWidth()
-                    .widthIn(max = 400.dp)
-                    .height(200.dp)
-                    .clip(shape = cornerShape),
+            modifier = modifier.then(sizeModifier).height(200.dp).clip(shape = cornerShape),
             factory = { _ ->
                 viewModel.mediaHost.hostView.apply {
                     layoutParams =
