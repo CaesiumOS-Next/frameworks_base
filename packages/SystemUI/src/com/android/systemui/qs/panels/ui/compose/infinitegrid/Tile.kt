@@ -108,6 +108,7 @@ import com.android.systemui.qs.panels.ui.viewmodel.toIconProvider
 import com.android.systemui.qs.panels.ui.viewmodel.toUiState
 import com.android.systemui.qs.pipeline.shared.TileSpec
 import com.android.systemui.qs.tileimpl.QSTileImpl
+import com.android.systemui.qs.tiles.RingerModeTile
 import com.android.systemui.qs.tunable.qsTileRevealTunableAsState
 import com.android.systemui.res.R
 import kotlinx.coroutines.CoroutineScope
@@ -153,6 +154,10 @@ fun ContentScope.Tile(
     enableRevealEffect: Boolean = false,
 ) {
     trace(tile.traceName) {
+        if (!iconOnly && tile.spec.spec == RingerModeTile.TILE_SPEC) {
+            RingerModeTileContent(modifier = modifier)
+            return@trace
+        }
         val currentBounceableInfo by rememberUpdatedState(bounceableInfo)
         val resources = resources()
 

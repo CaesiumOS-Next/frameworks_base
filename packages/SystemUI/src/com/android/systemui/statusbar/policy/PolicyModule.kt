@@ -31,6 +31,7 @@ import com.android.systemui.qs.pipeline.shared.TileSpec
 import com.android.systemui.qs.shared.model.TileCategory
 import com.android.systemui.qs.tileimpl.QSTileImpl
 import com.android.systemui.qs.tiles.AlarmTile
+import com.android.systemui.qs.tiles.RingerModeTile
 import com.android.systemui.qs.tiles.CameraTile
 import com.android.systemui.qs.tiles.CameraToggleTile
 import com.android.systemui.qs.tiles.FlashlightTile
@@ -566,6 +567,12 @@ interface PolicyModule {
     @IntoMap
     @StringKey(AlarmTile.TILE_SPEC)
     fun bindAlarmTile(alarmTile: AlarmTile): QSTileImpl<*>
+
+    /** Inject RingerModeTile into tileMap in QSModule */
+    @Binds
+    @IntoMap
+    @StringKey(RingerModeTile.TILE_SPEC)
+    fun bindRingerModeTile(ringerModeTile: RingerModeTile): QSTileImpl<*>
 
     @Binds
     @IntoMap
