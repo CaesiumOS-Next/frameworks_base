@@ -43,6 +43,7 @@ import com.android.app.tracing.coroutines.launchTraced
 import com.android.internal.R as internalR
 import com.android.internal.graphics.drawable.BackgroundBlurDrawable
 import com.android.systemui.common.shared.colors.BlurPanelColors.panelWithSE0
+import com.android.systemui.common.shared.colors.SurfaceEffectColors
 import com.android.systemui.res.R
 import com.android.systemui.volume.dialog.dagger.scope.VolumeDialogScope
 import com.android.systemui.volume.dialog.ringer.ui.util.VolumeDialogRingerDrawerTransitionListener
@@ -333,7 +334,11 @@ constructor(
         if (viewModel.showBlur) {
             val layers = (background as LayerDrawable)
             (layers.getDrawable(0) as BackgroundBlurDrawable).setVisible(supported, false)
-            (layers.getDrawable(1) as GradientDrawable).setColor(panelWithSE0(context, supported))
+            // CaesiumOS: one surface layer, as in CP2A. panelWithSE0 stacks three.
+            (layers.getDrawable(1) as GradientDrawable).setColor(
+                if (supported) SurfaceEffectColors.surfaceEffect0(context)
+                else panelWithSE0(context, false)
+            )
         }
     }
 
